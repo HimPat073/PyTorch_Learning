@@ -48,6 +48,24 @@ A collection of notebooks from learning deep learning with PyTorch. The projects
 | [`RNN.ipynb`](notebooks/sequence-models/RNN.ipynb) | Basic Q&A system trained on question and answer pairs |
 | [`LSTM-pyTorch.ipynb`](notebooks/sequence-models/LSTM-pyTorch.ipynb) | Next-word predictor trained on course FAQ text |
 
+### 4. Tokenization
+
+| Notebook | What I practised |
+|---|---|
+| [`Tokenization.ipynb`](Tokenization.ipynb) | Basic word tokenization with NLTK, text cleaning and normalization, and inspecting the pre-tokenizer from Hugging Face `bert-base-uncased` |
+| [`BPE_Algorithm.ipynb`](BPE_Algorithm.ipynb) | Building a small Byte-Pair Encoding tokenizer using the pre-tokenizer from Hugging Face GPT-2 |
+| [`WordPiece_tokenization.ipynb`](WordPiece_tokenization.ipynb) | Building a small WordPiece tokenizer using the pre-tokenizer from Hugging Face BERT |
+| [`miniWordPiece%20%26%20BPE.ipynb`](miniWordPiece%20%26%20BPE.ipynb) | Training WordPiece and BPE tokenizers with Hugging Face `tokenizers` on WikiText-2 |
+
+#### How the algorithms work
+
+Tokenization turns text into pieces that a model can look up in a vocabulary. The notebooks explore normalization and pre-tokenization first, then learn subword vocabularies so words can be represented with reusable pieces.
+
+- **BPE:** Start with characters as tokens, count adjacent token pairs across the corpus, and repeatedly merge the most frequent pair. Each merge adds a token to the vocabulary. At inference time, apply the learned merges to pre-tokenized text.
+- **WordPiece:** Start with characters, marking continuation pieces with the `##` prefix. Score adjacent pairs by pair frequency relative to the frequencies of their component pieces, then merge the best-scoring pair to grow the vocabulary. To encode a word, greedily take the longest vocabulary piece from the beginning; prefix the remaining text with `##` and continue. If a piece cannot be found, return `[UNK]`.
+
+The manual BPE and WordPiece notebooks use small example corpora and target vocabularies of 50 and 70 tokens respectively to make the merge process visible. The `miniWordPiece & BPE` notebook trains both algorithms with Hugging Face's `tokenizers` library on WikiText-2 using a target vocabulary size of 25,000. The examples use the corresponding GPT-2 or BERT pre-tokenizer conventions; they are learning implementations, not replacements for the full pretrained tokenizers.
+
 ## Results
 
 | Model | Accuracy | Measured on |
@@ -67,7 +85,7 @@ These runs use different amounts of data, so they are not directly comparable. O
 Install the dependencies used across the notebooks:
 
 ```bash
-pip install torch torchvision pandas numpy scikit-learn matplotlib nltk optuna torchinfo jupyter
+pip install torch torchvision pandas numpy scikit-learn matplotlib nltk optuna torchinfo jupyter transformers tokenizers datasets evaluate sentencepiece
 jupyter notebook
 ```
 
@@ -86,6 +104,7 @@ Some notebooks benefit from a GPU; Google Colab is an option. Dataset paths in t
 - How overfitting appears as a gap between training and test accuracy
 - How CNNs, dropout, batch normalization and tuning affect a model
 - How text becomes tokens, indices and embeddings
+- How BPE and WordPiece build subword vocabularies, and how Hugging Face tokenizers apply them
 - How RNNs and LSTMs handle sequences
 
 ## Limitations and next steps
